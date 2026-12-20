@@ -225,6 +225,16 @@ describe('PlaceGrid', () => {
     expect(links[1]!.find('[data-card-placeholder]').exists()).toBe(true)
   })
 
+  it('writes the no-photo caption on a card without a photo only', () => {
+    const wrapper = mount(PlaceGrid, {
+      props: { places, section: 'ALL', basePath: '/el', sectionLabels, emptyLabel: '', noPhotoLabel: 'Δεν υπάρχουν φωτογραφίες' },
+      global,
+    })
+    const links = wrapper.findAll('a')
+    expect(links[0]!.text()).not.toContain('Δεν υπάρχουν φωτογραφίες')
+    expect(links[1]!.get('[data-card-placeholder]').text()).toContain('Δεν υπάρχουν φωτογραφίες')
+  })
+
   it('labels each card with its section and area', () => {
     expect(grid('ALL').findAll('a')[0]!.text()).toContain('Αξιοθέατα · Αιανή')
   })

@@ -22,6 +22,7 @@ defineProps<{
     noResults: string
     hint: string
     sectionLabels: Record<SectionKey, string>
+    noPhoto?: string
   }
 }>()
 
@@ -69,6 +70,7 @@ const fieldId = useId()
         :base-path="basePath"
         :section-labels="labels.sectionLabels"
         empty-label=""
+        :no-photo-label="labels.noPhoto"
         heading-tag="h2"
       />
     </template>

@@ -113,6 +113,7 @@ usePageSeo(() => ({
         :base-path="prefix"
         :section-labels="{ SIGHTSEEING: t('sections.SIGHTSEEING'), ENVIRONMENT: t('sections.ENVIRONMENT') }"
         :empty-label="''"
+        :no-photo-label="t('place.noPhotos')"
       />
     </section>
   </div>

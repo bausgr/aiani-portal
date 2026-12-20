@@ -11,7 +11,7 @@ export interface ThemeTile {
   photo: PhotoDTO | null
 }
 
-defineProps<{ tiles: ThemeTile[]; label: string }>()
+defineProps<{ tiles: ThemeTile[]; label: string; noPhotoLabel?: string }>()
 </script>
 
 <template>
@@ -32,6 +32,7 @@ defineProps<{ tiles: ThemeTile[]; label: string }>()
         decoding="async"
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       >
+      <span v-else-if="noPhotoLabel" data-no-photo class="absolute right-4 top-4 rounded bg-stone-900/60 px-2 py-1 text-xs text-white">{{ noPhotoLabel }}</span>
       <div class="absolute inset-0 bg-linear-to-t from-stone-900/90 to-transparent" />
       <div class="relative p-6 text-white">
         <span class="inline-flex items-center gap-2 text-sm uppercase tracking-widest text-white/85">
