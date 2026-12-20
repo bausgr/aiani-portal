@@ -24,6 +24,8 @@ async function makePlace(
     titleEn?: string | null
     bodyEl?: string
     bodyEn?: string | null
+    localityEl?: string | null
+    localityEn?: string | null
     photos?: number
     order?: number
   } = {},
@@ -37,10 +39,12 @@ async function makePlace(
       titleEn,
       bodyEl: over.bodyEl ?? 'Κείμενο',
       bodyEn: over.bodyEn ?? null,
+      localityEl: over.localityEl ?? null,
+      localityEn: over.localityEn ?? null,
       section: over.section ?? 'SIGHTSEEING',
       published: over.published ?? true,
       order: over.order ?? 0,
-      searchText: buildSearchText([titleEl, titleEn, over.bodyEl ?? 'Κείμενο', over.bodyEn]),
+      searchText: buildSearchText([titleEl, titleEn, over.bodyEl ?? 'Κείμενο', over.bodyEn, over.localityEl, over.localityEn]),
       photos: {
         create: Array.from({ length: over.photos ?? 0 }, (_, i) => ({
           url: `https://blob.example/${slug}-${i}.jpg`,
@@ -140,6 +144,33 @@ describe('content', async () => {
       await makePlace(area.id, 'a', 'Α', { photos: 2 })
       await makePlace(area.id, 'b', 'Β', { published: false, photos: 5 })
       expect(await getHomeCounts()).toEqual({ areas: 1, places: 1, photos: 2 })
+    })
+  })
+
+  describe('settlements', () => {
+    it('lists the settlements of an area with counts, only when there are two or more', async () => {
+      const area = await makeArea('aiani', 'Αιανή')
+      await makePlace(area.id, 'a', 'Α', { localityEl: 'Χρώμιο', localityEn: 'Chromio' })
+      await makePlace(area.id, 'b', 'Β', { localityEl: 'Χρώμιο', localityEn: 'Chromio' })
+      expect((await getArea('aiani', 'el'))?.localities).toEqual([])
+      await makePlace(area.id, 'c', 'Γ', { localityEl: 'Ροδιανή', localityEn: null })
+      await makePlace(area.id, 'd', 'Δ', { published: false, localityEl: 'Κερασιά' })
+      expect((await getArea('aiani', 'el'))?.localities).toEqual([
+        { key: 'Χρώμιο', label: 'Χρώμιο', count: 2 },
+        { key: 'Ροδιανή', label: 'Ροδιανή', count: 1 },
+      ])
+      const english = await getArea('aiani', 'en')
+      expect(english?.localities.map((l) => l.label)).toEqual(['Chromio', 'Ροδιανή'])
+    })
+
+    it('puts the settlement on cards and places and makes it searchable', async () => {
+      const area = await makeArea('aiani', 'Αιανή')
+      await makePlace(area.id, 'a', 'Μουσείο', { localityEl: 'Χρώμιο', localityEn: 'Chromio' })
+      await makePlace(area.id, 'b', 'Πάρκο')
+      expect((await getPlace('aiani', 'a', 'en'))?.locality).toBe('Chromio')
+      expect((await getPlace('aiani', 'b', 'el'))?.localityKey).toBeNull()
+      const hits = await searchPlaces('χρωμιο', 'el')
+      expect(hits.map((h) => h.title)).toEqual(['Μουσείο'])
     })
   })
 

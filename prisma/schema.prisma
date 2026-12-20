@@ -46,6 +46,9 @@ model Place {
   titleEn    String?
   bodyEl     String   @default("")
   bodyEn     String?
+  /// Settlement (village) of the place, e.g. Χρώμιο; only some areas use it
+  localityEl String?
+  localityEn String?
   lat        Float?
   lng        Float?
   /// [{ labelEl, labelEn?, valueEl, valueEn? }]

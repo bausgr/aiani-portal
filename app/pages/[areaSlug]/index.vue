@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { parseSection, sectionQuery, type SectionFilter } from '#shared/utils/section'
+import { localityQuery, parseLocality } from '#shared/utils/locality'
 import { summarize } from '#shared/utils/seo'
 
 const { t, locale } = useI18n()
@@ -30,6 +31,17 @@ const section = computed<SectionFilter>({
   },
 })
 
+// The chosen settlement lives in the address too (?locality=...); a value this area does not have shows everything
+const locality = computed<string | null>({
+  get: () => {
+    const wanted = parseLocality(route.query.locality)
+    return wanted && area.value.localities.some((l) => l.key === wanted) ? wanted : null
+  },
+  set: (value) => {
+    router.replace({ query: localityQuery(route.query, value) })
+  },
+})
+
 const intro = computed(() => area.value.intro.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
 
 usePageSeo(() => ({
@@ -48,6 +60,13 @@ usePageSeo(() => ({
       :label="t('area.sections')"
       :labels="{ ALL: t('area.all'), SIGHTSEEING: t('sections.SIGHTSEEING'), ENVIRONMENT: t('sections.ENVIRONMENT') }"
     />
+    <LocalityFilter
+      v-if="area.localities.length"
+      v-model:locality="locality"
+      :localities="area.localities"
+      :label="t('area.localities')"
+      :all-label="t('area.allLocalities')"
+    />
 
     <header class="mt-8 max-w-3xl">
       <p class="text-xs font-semibold uppercase tracking-[.18em] text-rust">{{ t('site.tagline') }}</p>
@@ -58,6 +77,7 @@ usePageSeo(() => ({
     <PlaceGrid
       :places="area.places"
       :section="section"
+      :locality="locality"
       :base-path="prefix"
       :section-labels="{ SIGHTSEEING: t('sections.SIGHTSEEING'), ENVIRONMENT: t('sections.ENVIRONMENT') }"
       :empty-label="t('area.empty')"

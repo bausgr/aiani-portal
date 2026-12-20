@@ -62,6 +62,8 @@ export const placeInput = z
     titleEn: optionalText(200),
     bodyEl: requiredText(20000),
     bodyEn: optionalText(20000),
+    localityEl: optionalText(100),
+    localityEn: optionalText(100),
     lat: coordinate(-90, 90),
     lng: coordinate(-180, 180),
     facts: z.array(fact).max(30).default([]),

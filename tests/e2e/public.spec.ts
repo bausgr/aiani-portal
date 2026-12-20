@@ -11,6 +11,17 @@ test.describe('public site', () => {
     await expect(panels.nth(1)).toContainText('Σέρβια')
   })
 
+  test('the caption of the chosen photo is shown in the text column, next to the rest of the data', async ({ page }) => {
+    await page.goto(LAKE)
+    const column = page.locator('[data-caption]')
+    await expect(column).toHaveText('Λεζάντα 1')
+    // Not under the picture
+    await expect(page.locator('[data-gallery-main] figcaption')).not.toContainText('Λεζάντα')
+
+    await page.getByRole('button', { name: 'Φωτογραφία 2', exact: true }).click()
+    await expect(column).toHaveText('Λεζάντα 2')
+  })
+
   test('a thumbnail opens the pop-up, Escape closes it and focus returns to the thumbnail', async ({ page }) => {
     await page.goto(LAKE)
     // Seven photos: the fifth thumbnail stands for "all the others" and opens the pop-up
@@ -33,6 +44,29 @@ test.describe('public site', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('dialog[open]')).toHaveCount(0)
     await expect(opener).toBeFocused()
+  })
+
+  test('the settlement filter narrows an area and survives in the address', async ({ page }) => {
+    await page.goto('/el/aiani')
+    const group = page.getByRole('group', { name: 'Οικισμός' })
+    await expect(group.getByRole('button', { name: 'Όλοι' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: 'Πάρκο Αιανής' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Ναός Κοιμήσεως' })).toBeVisible()
+
+    await group.getByRole('button', { name: /^Χρώμιο/ }).click()
+    await expect(page).toHaveURL(/locality=/)
+    await expect(page.getByRole('heading', { name: 'Πάρκο Αιανής' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Ναός Κοιμήσεως' })).toHaveCount(0)
+
+    await page.reload()
+    await expect(group.getByRole('button', { name: /^Χρώμιο/ })).toHaveAttribute('aria-pressed', 'true')
+    await group.getByRole('button', { name: 'Όλοι' }).click()
+    await expect(page.getByRole('heading', { name: 'Ναός Κοιμήσεως' })).toBeVisible()
+  })
+
+  test('an area with one settlement shows no settlement filter', async ({ page }) => {
+    await page.goto('/el/servia')
+    await expect(page.getByRole('group', { name: 'Οικισμός' })).toHaveCount(0)
   })
 
   test('searching ΣΕΡΒΙΩΝ finds the Servia lake', async ({ page }) => {

@@ -3,6 +3,7 @@ import { Prisma } from '../../generated/prisma/client'
 import type {
   AreaDTO,
   FactDTO,
+  LocalityDTO,
   PhotoDTO,
   PlaceCardDTO,
   PlaceDTO,
@@ -52,8 +53,22 @@ interface CardRow {
   section: SectionKey
   titleEl: string
   titleEn: string | null
+  localityEl: string | null
+  localityEn: string | null
   area: { slug: string; nameEl: string; nameEn: string | null }
   photos: PhotoRow[]
+}
+
+/** The settlements of an area's places, in order of first appearance; a filter only makes sense with two or more. */
+function toLocalities(rows: Array<Pick<CardRow, 'localityEl' | 'localityEn'>>, lang: Lang): LocalityDTO[] {
+  const found = new Map<string, LocalityDTO>()
+  for (const row of rows) {
+    if (!row.localityEl) continue
+    const entry = found.get(row.localityEl)
+    if (entry) entry.count += 1
+    else found.set(row.localityEl, { key: row.localityEl, label: pick(row.localityEl, row.localityEn, lang), count: 1 })
+  }
+  return found.size >= 2 ? [...found.values()] : []
 }
 
 function toCard(row: CardRow, lang: Lang): PlaceCardDTO {
@@ -64,6 +79,8 @@ function toCard(row: CardRow, lang: Lang): PlaceCardDTO {
     areaSlug: row.area.slug,
     areaName: pick(row.area.nameEl, row.area.nameEn, lang),
     section: row.section,
+    locality: row.localityEl ? pick(row.localityEl, row.localityEn, lang) : null,
+    localityKey: row.localityEl,
     title,
     cover: first ? toPhoto(first, title, lang) : null,
   }
@@ -113,7 +130,7 @@ function usablePanelPhoto(row: AreaRow): PhotoRow | null {
   return photo.place && photo.place.areaId === row.id && photo.place.published ? photo : null
 }
 
-function toArea(row: AreaRow, placeCount: number, lang: Lang): AreaDTO {
+function toArea(row: AreaRow, placeCount: number, lang: Lang, localities: LocalityDTO[] = []): AreaDTO {
   const name = pick(row.nameEl, row.nameEn, lang)
   const panelPhoto = usablePanelPhoto(row)
   return {
@@ -122,6 +139,7 @@ function toArea(row: AreaRow, placeCount: number, lang: Lang): AreaDTO {
     intro: pick(row.introEl, row.introEn, lang),
     panelPhoto: panelPhoto ? toPhoto(panelPhoto, name, lang) : null,
     placeCount,
+    localities,
     hasEnglish: areaHasEnglish(row),
   }
 }
@@ -155,7 +173,7 @@ export async function getArea(
   })
   if (!row) return null
   const places = row.places.map((p) => toCard(p, lang))
-  return { ...toArea(row, places.length, lang), places }
+  return { ...toArea(row, places.length, lang, toLocalities(row.places, lang)), places }
 }
 
 export async function getPlace(
@@ -186,6 +204,8 @@ export async function getPlace(
     areaSlug: row.area.slug,
     areaName: pick(row.area.nameEl, row.area.nameEn, lang),
     section: row.section,
+    locality: row.localityEl ? pick(row.localityEl, row.localityEn, lang) : null,
+    localityKey: row.localityEl,
     title,
     cover: photos[0] ?? null,
     body: pick(row.bodyEl, row.bodyEn, lang),

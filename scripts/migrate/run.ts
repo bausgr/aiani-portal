@@ -22,7 +22,7 @@ import { del, put } from '@vercel/blob'
 import { PrismaClient } from '../../generated/prisma/client'
 import { buildSearchText } from '../../shared/utils/search'
 import { parseInserts } from './parse-sql'
-import { buildPlan, readJpegSize } from './plan'
+import { buildPlan, EXTRA_AREA_PHOTOS, readJpegSize } from './plan'
 import { buildReport } from './report'
 
 interface Options {
@@ -121,7 +121,7 @@ async function main(): Promise<void> {
   const gallery = parseInserts(sql, 'jos_easygallery')
   const scan = scanPhotos([parsed.photosDir, parsed.fallbackDir])
 
-  const plan = buildPlan(categories, gallery, scan.names, scan.unreadable)
+  const plan = buildPlan(categories, gallery, scan.names, scan.unreadable, EXTRA_AREA_PHOTOS)
   writeFileSync(parsed.reportFile, buildReport(plan, parsed.dryRun), 'utf8')
   console.log(`${plan.areas.length} areas, ${plan.places.length} places, ${plan.photos.length} photos, ${plan.gaps.length} gaps. Report: ${parsed.reportFile}`)
   if (parsed.dryRun) return
@@ -224,8 +224,8 @@ async function main(): Promise<void> {
   }
 }
 
-// Not when the file is imported by the tests
-if (!process.env.VITEST) {
+// Only when this file is the one that was started: not when the tests or another script import it
+if (!process.env.VITEST && /[\\/]run\.[cm]?[jt]s$/.test(process.argv[1] ?? '')) {
   try {
     await main()
   } catch (error) {

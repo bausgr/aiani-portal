@@ -42,13 +42,29 @@ describe('PhotoGallery', () => {
     expect(wrapper.get('[data-gallery-counter]').text()).toBe('1 / 1')
   })
 
-  it('renders the photo with alt text, dimensions and caption', () => {
+  it('renders the photo with alt text and dimensions; the caption is shown by the page, next to the other texts', () => {
     const wrapper = gallery(2)
     const img = wrapper.get('[data-gallery-main] img')
     expect(img.attributes('alt')).toBe('Φωτογραφία 1')
     expect(img.attributes('width')).toBe('800')
     expect(img.attributes('height')).toBe('533')
-    expect(wrapper.get('figcaption').text()).toContain('Λεζάντα 1')
+    // Under the picture only the counter remains
+    expect(wrapper.get('figcaption').text()).toBe('1 / 2')
+  })
+
+  it('tells the page which photo is chosen, first on mount and then on every choice', async () => {
+    const wrapper = gallery(3)
+    expect(wrapper.emitted('select')).toEqual([[0]])
+    await wrapper.findAll('[data-thumb]')[2]!.trigger('click')
+    await wrapper.findAll('[data-thumb]')[1]!.trigger('click')
+    expect(wrapper.emitted('select')).toEqual([[0], [2], [1]])
+  })
+
+  it('goes back to the first photo, and says so, when a different set of photos arrives', async () => {
+    const wrapper = gallery(3)
+    await wrapper.findAll('[data-thumb]')[2]!.trigger('click')
+    await wrapper.setProps({ photos: [photo(7), photo(8)] })
+    expect(wrapper.emitted('select')!.at(-1)).toEqual([0])
   })
 
   it('switches the large photo and counter when a thumbnail is chosen', async () => {

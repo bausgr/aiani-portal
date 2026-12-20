@@ -7,16 +7,22 @@ const props = withDefaults(
   defineProps<{
     places: PlaceCardDTO[]
     section: 'ALL' | SectionKey
+    /** Settlement key to show, or null for every settlement */
+    locality?: string | null
     /** Language prefix such as "/el" */
     basePath: string
     sectionLabels: Record<SectionKey, string>
     emptyLabel: string
     headingTag?: 'h2' | 'h3'
   }>(),
-  { headingTag: 'h3' },
+  { headingTag: 'h3', locality: null },
 )
 
-const shown = computed(() => (props.section === 'ALL' ? props.places : props.places.filter((p) => p.section === props.section)))
+const shown = computed(() =>
+  props.places.filter(
+    (p) => (props.section === 'ALL' || p.section === props.section) && (!props.locality || p.localityKey === props.locality),
+  ),
+)
 </script>
 
 <template>
@@ -41,7 +47,7 @@ const shown = computed(() => (props.section === 'ALL' ? props.places : props.pla
         </div>
         <div class="p-4">
           <component :is="headingTag" class="font-serif text-lg font-semibold">{{ place.title }}</component>
-          <p class="mt-1 text-sm text-stone-600">{{ sectionLabels[place.section] }} · {{ place.areaName }}</p>
+          <p class="mt-1 text-sm text-stone-600">{{ sectionLabels[place.section] }} · {{ place.areaName }}<template v-if="place.locality"> · {{ place.locality }}</template></p>
         </div>
       </NuxtLink>
     </li>

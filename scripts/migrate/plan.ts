@@ -87,6 +87,19 @@ const ENVIRONMENT_GROUPS = new Set([20, 22, 24, 26, 28])
 
 const IMAGE_FILE = /\.jpe?g$/i
 
+/**
+ * Photos that have no gallery row in the legacy database but belong to an area, chosen by hand (key: area category id).
+ * They follow the area's own rows, in this order; the first one becomes the area's panorama when the area has none.
+ * Καμβούνια (17) had no photo of its own, so its card on the home page was empty.
+ */
+export const EXTRA_AREA_PHOTOS: Readonly<Record<number, readonly string[]>> = {
+  17: [
+    '3047.jpg', '3048.jpg', '3049.jpg', '3050.jpg', '3057.jpg',
+    '3078.jpg', '3079.jpg', '3080.jpg', '3081.jpg', '3082.jpg', '3083.jpg', '3084.jpg', '3085.jpg', '3086.jpg',
+    '3087.jpg', '3088.jpg', '3089.jpg', '3090.jpg', '3091.jpg', '3092.jpg', '3093.jpg', '3094.jpg',
+  ],
+}
+
 /** The file name of a gallery row, or null when the row has none (empty, or only an extension like ".jpg"). */
 function fileNameOf(path: string): string | null {
   const name = path.trim()
@@ -122,6 +135,8 @@ export function buildPlan(
   gallery: GalleryRow[],
   files: Set<string>,
   unreadable: Set<string> = new Set(),
+  /** Hand-picked photos of areas; the real migration passes EXTRA_AREA_PHOTOS, the tests of other things none */
+  extraAreaPhotos: Readonly<Record<number, readonly string[]>> = {},
 ): MigrationPlan {
   const gaps: Gap[] = []
   const byId = new Map(categories.map((c) => [c.id, c]))
@@ -237,7 +252,34 @@ export function buildPlan(
     const planned = planPhotos({ kind: 'area', sourceId: area.sourceId }, rows, area.nameEl, { el: false, en: false })
     photos.push(...planned)
     const panel = planned.find((p) => p.isDefault) ?? planned[0]
+    // Hand-picked photos without a gallery row; their source id is the number in the file name
+    const lastOrder = planned.reduce((max, p) => Math.max(max, p.order), 0)
+    for (const [index, wanted] of (extraAreaPhotos[area.sourceId] ?? []).entries()) {
+      const onDisk = lowerFiles.get(wanted.toLowerCase())
+      if (!onDisk) {
+        gaps.push({ kind: 'missing-file', subject: `extra photo of area ${area.nameEl}`, detail: `file ${wanted} was not found` })
+        continue
+      }
+      used.add(onDisk.toLowerCase())
+      if (unreadable.has(onDisk.toLowerCase())) {
+        gaps.push({ kind: 'unreadable-file', subject: `extra photo of area ${area.nameEl}`, detail: `file ${onDisk} is not a readable JPEG` })
+        continue
+      }
+      planned.push({
+        sourceId: Number.parseInt(onDisk, 10),
+        owner: { kind: 'area', sourceId: area.sourceId },
+        file: onDisk,
+        altEl: area.nameEl,
+        altEn: null,
+        captionEl: '',
+        captionEn: null,
+        order: lastOrder + index + 1,
+        isDefault: false,
+      })
+      photos.push(planned.at(-1)!)
+    }
     if (panel) panels[area.sourceId] = panel.sourceId
+    else if (planned[0]) panels[area.sourceId] = planned[0].sourceId
     if (!area.introEl) gaps.push({ kind: 'area-no-intro', subject: `area ${area.sourceId} ${area.nameEl}`, detail: 'the legacy category has no description' })
   }
 

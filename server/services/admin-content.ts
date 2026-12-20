@@ -108,10 +108,19 @@ export async function createArea(input: AreaInput) {
 
 /** Search text of a place: its own texts plus the names of its area. */
 function placeSearchText(
-  input: Pick<PlaceInput, 'titleEl' | 'titleEn' | 'bodyEl' | 'bodyEn'>,
+  input: Pick<PlaceInput, 'titleEl' | 'titleEn' | 'bodyEl' | 'bodyEn' | 'localityEl' | 'localityEn'>,
   area: { nameEl: string; nameEn: string | null },
 ): string {
-  return buildSearchText([input.titleEl, input.titleEn, input.bodyEl, input.bodyEn, area.nameEl, area.nameEn])
+  return buildSearchText([
+    input.titleEl,
+    input.titleEn,
+    input.bodyEl,
+    input.bodyEn,
+    input.localityEl,
+    input.localityEn,
+    area.nameEl,
+    area.nameEn,
+  ])
 }
 
 export async function updateArea(id: string, input: AreaInput) {
@@ -138,7 +147,7 @@ export async function updateArea(id: string, input: AreaInput) {
       })
       if (renamed) {
         // The area names are part of every place's search text
-        const places = await tx.place.findMany({ where: { areaId: id }, select: { id: true, titleEl: true, titleEn: true, bodyEl: true, bodyEn: true } })
+        const places = await tx.place.findMany({ where: { areaId: id }, select: { id: true, titleEl: true, titleEn: true, bodyEl: true, bodyEn: true, localityEl: true, localityEn: true } })
         for (const place of places) {
           await tx.place.update({ where: { id: place.id }, data: { searchText: placeSearchText(place, updated) } })
         }
@@ -174,6 +183,8 @@ const placeSelect = {
   titleEn: true,
   bodyEl: true,
   bodyEn: true,
+  localityEl: true,
+  localityEn: true,
   lat: true,
   lng: true,
   facts: true,
@@ -230,6 +241,8 @@ function placeData(input: PlaceInput, slug: string, area: { nameEl: string; name
     titleEn: input.titleEn,
     bodyEl: input.bodyEl,
     bodyEn: input.bodyEn,
+    localityEl: input.localityEl,
+    localityEn: input.localityEn,
     lat: input.lat,
     lng: input.lng,
     facts: input.facts.length ? input.facts : Prisma.JsonNull,
