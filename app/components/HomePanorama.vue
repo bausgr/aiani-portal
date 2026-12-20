@@ -20,6 +20,7 @@ defineProps<{
   label: string
   exploreLabel: string
   featuredLabel: string
+  noPhotoLabel?: string
 }>()
 </script>
 
@@ -43,6 +44,7 @@ defineProps<{
         decoding="async"
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       >
+      <span v-else-if="noPhotoLabel" data-no-photo class="absolute right-3 top-3 rounded bg-stone-900/60 px-2 py-1 text-xs text-white">{{ noPhotoLabel }}</span>
       <div class="absolute inset-0 bg-linear-to-t from-stone-900/85 via-stone-900/10 to-transparent" />
       <div class="absolute bottom-0 p-5 text-white">
         <p v-if="index === 0" class="text-xs uppercase tracking-[.2em] text-white/80">{{ featuredLabel }}</p>

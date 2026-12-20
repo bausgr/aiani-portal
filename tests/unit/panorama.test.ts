@@ -67,6 +67,12 @@ describe('Panorama', () => {
     expect(third.attributes('href')).toBe('/el/velvedo')
   })
 
+  it('writes the no-photo caption on a panel without a photo only', () => {
+    const links = mountPanorama({ noPhotoLabel: 'Δεν υπάρχουν φωτογραφίες' } as never).findAll('a')
+    expect(links[0]!.find('[data-no-photo]').exists()).toBe(false)
+    expect(links[2]!.get('[data-no-photo]').text()).toBe('Δεν υπάρχουν φωτογραφίες')
+  })
+
   it('switches motion off for people who asked for reduced motion', () => {
     const html = mountPanorama().html()
     expect(html).toContain('motion-reduce:transition-none')
@@ -116,5 +122,11 @@ describe('ThemeTiles', () => {
     const links = mount(ThemeTiles, { props: { tiles, label: 'Θεματικές ενότητες' }, global }).findAll('a')
     expect(links[0]!.get('img').attributes('alt')).toBe('')
     expect(links[1]!.find('img').exists()).toBe(false)
+  })
+
+  it('writes the no-photo caption on a tile without a photo only', () => {
+    const links = mount(ThemeTiles, { props: { tiles, label: 'Θεματικές ενότητες', noPhotoLabel: 'Δεν υπάρχουν φωτογραφίες' }, global }).findAll('a')
+    expect(links[0]!.find('[data-no-photo]').exists()).toBe(false)
+    expect(links[1]!.get('[data-no-photo]').text()).toBe('Δεν υπάρχουν φωτογραφίες')
   })
 })

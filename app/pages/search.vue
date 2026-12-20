@@ -44,6 +44,7 @@ usePageSeo(() => ({
       noResults: t('search.noResults'),
       hint: t('search.hint'),
       sectionLabels: { SIGHTSEEING: t('sections.SIGHTSEEING'), ENVIRONMENT: t('sections.ENVIRONMENT') },
+      noPhoto: t('place.noPhotos'),
     }"
   />
 </template>

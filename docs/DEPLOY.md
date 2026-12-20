@@ -68,7 +68,7 @@ The script reads the legacy dump and photo folders from Chris's PC. The dry run 
 npm run migrate -- "C:/Claude Code/Aiani/aiani.sql" "C:/Claude Code/Aiani/content by Vangelis/photo 800X600" "C:/Claude Code/Aiani/joomla/images/stories/easygallery" --dry-run
 ```
 
-For the real run, set `DIRECT_URL` (or `DATABASE_URL`) and `BLOB_READ_WRITE_TOKEN` of the target environment in the shell, then run the same command without `--dry-run`. It refuses to run when the database already has areas, uploads all photos first, writes the rows in one transaction, and removes the uploaded files again if anything fails. Places without a photo are created unpublished; publish them in the admin once they have one.
+For the real run, set `DIRECT_URL` (or `DATABASE_URL`) and `BLOB_READ_WRITE_TOKEN` of the target environment in the shell, then run the same command without `--dry-run`. It refuses to run when the database already has areas, uploads all photos first, writes the rows in one transaction, and removes the uploaded files again if anything fails. Places without a photo are published too and show a "no photos yet" caption; add a photo in the admin when you have one.
 
 ## What to check on a Preview or Production release
 
@@ -93,3 +93,15 @@ npx tsx --env-file=.env scripts/migrate/backfill-localities.ts "C:/Claude Code/A
 ```
 
 For Preview or Production, set that environment's `DIRECT_URL` in the shell for the one command instead of `--env-file`, and add `--i-am-sure` when the address contains the word "production".
+
+## Descriptions and photos added after the first migration
+
+Two more backfills bring a database that was migrated earlier up to date. A fresh migration already includes both, so they are only for existing databases. Both support `--dry-run`, are safe to run twice, and use the same `DIRECT_URL` and `--i-am-sure` rules as above.
+
+- `backfill-texts.ts` fills the description (Greek and English) of places whose Greek description is empty, from the spreadsheet export. It never overwrites existing text, and it lists categories whose rows carry different texts or no text at all.
+- `backfill-place-photos.ts` adds the photos matched to places by hand (`EXTRA_PLACE_PHOTOS` in `scripts/migrate/plan.ts`). With `BLOB_READ_WRITE_TOKEN` set they go to Vercel Blob; without it (local use only) they are stored inside the database.
+
+```powershell
+npx tsx --env-file=.env scripts/migrate/backfill-texts.ts "C:/Claude Code/Aiani/aiani.sql" "C:/Claude Code/Aiani/backups/partal_aianis_new.csv" --dry-run
+npx tsx --env-file=.env scripts/migrate/backfill-place-photos.ts "C:/Claude Code/Aiani/aiani.sql" "C:/Claude Code/Aiani/content by Vangelis/photo 800X600" "C:/Claude Code/Aiani/joomla/images/stories/easygallery" --dry-run
+```

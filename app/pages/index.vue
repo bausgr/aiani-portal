@@ -67,6 +67,7 @@ usePageSeo(() => ({
       :label="t('home.panoramaLabel')"
       :explore-label="t('home.explore')"
       :featured-label="t('home.featured')"
+      :no-photo-label="t('place.noPhotos')"
     />
 
     <section class="mt-14 grid items-start gap-10 md:grid-cols-5">
@@ -80,6 +81,6 @@ usePageSeo(() => ({
       </div>
     </section>
 
-    <ThemeTiles :tiles="tiles" :label="t('home.themesLabel')" />
+    <ThemeTiles :tiles="tiles" :label="t('home.themesLabel')" :no-photo-label="t('place.noPhotos')" />
   </div>
 </template>

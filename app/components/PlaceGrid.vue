@@ -14,8 +14,10 @@ const props = withDefaults(
     sectionLabels: Record<SectionKey, string>
     emptyLabel: string
     headingTag?: 'h2' | 'h3'
+    /** Caption shown on a card without a photo */
+    noPhotoLabel?: string
   }>(),
-  { headingTag: 'h3', locality: null },
+  { headingTag: 'h3', locality: null, noPhotoLabel: '' },
 )
 
 const shown = computed(() =>
@@ -42,8 +44,9 @@ const shown = computed(() =>
           decoding="async"
           class="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         >
-        <div v-else data-card-placeholder class="grid aspect-[4/3] w-full place-items-center bg-stone-300 text-stone-500">
+        <div v-else data-card-placeholder class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-stone-300 text-stone-600">
           <Mountain class="h-10 w-10" aria-hidden="true" />
+          <span v-if="noPhotoLabel" class="text-sm">{{ noPhotoLabel }}</span>
         </div>
         <div class="p-4">
           <component :is="headingTag" class="font-serif text-lg font-semibold">{{ place.title }}</component>

@@ -130,11 +130,12 @@ describe('buildPlan', () => {
     expect(unlinked).toEqual(['file 9999.jpg'])
   })
 
-  it('creates a place without any photo as a draft and keeps the others published', () => {
-    expect(plan.places.find((p) => p.sourceId === 30)!.published).toBe(false)
-    expect(plan.places.filter((p) => p.sourceId !== 30).every((p) => p.published)).toBe(true)
+  it('publishes a place without any photo too, and still reports it as a gap', () => {
+    expect(plan.places.find((p) => p.sourceId === 30)!.published).toBe(true)
+    expect(plan.places.every((p) => p.published)).toBe(true)
+    expect(plan.gaps.some((g) => g.kind === 'place-no-photo' && g.subject.startsWith('place 30 '))).toBe(true)
     const lost = buildPlan(categories, gallery, new Set(['2950.jpg']), new Set(['2950.jpg']))
-    expect(lost.places.find((p) => p.sourceId === 39)!.published).toBe(false)
+    expect(lost.places.find((p) => p.sourceId === 39)!.published).toBe(true)
   })
 
   it('reports places without photo or English text and areas without an intro', () => {

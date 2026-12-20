@@ -100,6 +100,19 @@ export const EXTRA_AREA_PHOTOS: Readonly<Record<number, readonly string[]>> = {
   ],
 }
 
+/**
+ * Photos that have no gallery row in the legacy database but were matched to a place by eye (key: place category id).
+ * They follow the place's own photos, in this order. Place names: 31 Αγία Παρασκευή, 32 Μουσείο Μακεδονικού Αγώνα,
+ * 36 Ιερός Ναός Αναλήψεως, 41 Πλατανόδασος «Γιαννούκα Βρύση», 42 Φράγμα Ιλαρίωνα.
+ */
+export const EXTRA_PLACE_PHOTOS: Readonly<Record<number, readonly string[]>> = {
+  31: ['3132.jpg', '3133.jpg', '3134.jpg'],
+  32: ['2965.jpg', '3012.jpg', '3013.jpg', '3014.jpg', '3015.jpg', '3016.jpg'],
+  36: ['3110.jpg'],
+  41: ['3130.jpg', '3131.jpg', '3161.jpg', '3162.jpg', '3163.jpg', '3164.jpg'],
+  42: ['3023.jpg', '3024.jpg'],
+}
+
 /** The file name of a gallery row, or null when the row has none (empty, or only an extension like ".jpg"). */
 function fileNameOf(path: string): string | null {
   const name = path.trim()
@@ -137,6 +150,8 @@ export function buildPlan(
   unreadable: Set<string> = new Set(),
   /** Hand-picked photos of areas; the real migration passes EXTRA_AREA_PHOTOS, the tests of other things none */
   extraAreaPhotos: Readonly<Record<number, readonly string[]>> = {},
+  /** Hand-matched photos of places; the real migration passes EXTRA_PLACE_PHOTOS */
+  extraPlacePhotos: Readonly<Record<number, readonly string[]>> = {},
 ): MigrationPlan {
   const gaps: Gap[] = []
   const byId = new Map(categories.map((c) => [c.id, c]))
@@ -233,13 +248,37 @@ export function buildPlan(
     places.push(place)
 
     const planned = planPhotos({ kind: 'place', sourceId: category.id }, rows, titleEl, { el: bodyEl !== null, en: bodyEn !== null })
+    // Hand-matched photos without a gallery row; their source id is the number in the file name
+    const lastOrder = planned.reduce((max, p) => Math.max(max, p.order), 0)
+    for (const [index, wanted] of (extraPlacePhotos[category.id] ?? []).entries()) {
+      const onDisk = lowerFiles.get(wanted.toLowerCase())
+      if (!onDisk) {
+        gaps.push({ kind: 'missing-file', subject: `extra photo of place ${category.id} ${titleEl}`, detail: `file ${wanted} was not found` })
+        continue
+      }
+      used.add(onDisk.toLowerCase())
+      if (unreadable.has(onDisk.toLowerCase())) {
+        gaps.push({ kind: 'unreadable-file', subject: `extra photo of place ${category.id} ${titleEl}`, detail: `file ${onDisk} is not a readable JPEG` })
+        continue
+      }
+      planned.push({
+        sourceId: Number.parseInt(onDisk, 10),
+        owner: { kind: 'place', sourceId: category.id },
+        file: onDisk,
+        altEl: titleEl,
+        altEn: titleEn,
+        captionEl: '',
+        captionEn: null,
+        order: lastOrder + index + 1,
+        isDefault: false,
+      })
+    }
     photos.push(...planned)
 
     const subject = `place ${category.id} ${titleEl}`
     if (planned.length === 0) {
-      // An empty page must not go live: it is created as a draft until someone adds a photo and publishes it
-      place.published = false
-      gaps.push({ kind: 'place-no-photo', subject, detail: `${rows.length ? 'none of its rows has a usable file' : 'no gallery rows'}; created unpublished` })
+      // A place without photos is still published: the site shows a "no photos yet" caption in its place
+      gaps.push({ kind: 'place-no-photo', subject, detail: `${rows.length ? 'none of its rows has a usable file' : 'no gallery rows'}; published with a "no photos yet" caption` })
     }
     if (!place.bodyEl && !planned.some((p) => p.captionEl)) gaps.push({ kind: 'place-no-text', subject, detail: 'no Greek text' })
     if (!place.bodyEn && !planned.some((p) => p.captionEn)) gaps.push({ kind: 'place-no-english', subject, detail: 'no English text' })
