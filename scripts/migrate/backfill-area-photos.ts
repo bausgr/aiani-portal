@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { del, put } from '@vercel/blob'
-import { PrismaClient } from '../../generated/prisma/client'
+import { type Prisma, PrismaClient } from '../../generated/prisma/client'
 import { parseInserts } from './parse-sql'
 import { buildPlan, EXTRA_AREA_PHOTOS } from './plan'
 import { assertSafeTarget, blobPath, newRowId, scanPhotos } from './run'
@@ -59,7 +59,7 @@ async function main(): Promise<void> {
       if (dryRun || wanted.length === 0) continue
 
       try {
-        const rows = []
+        const rows: Prisma.PhotoCreateManyInput[] = []
         for (const photo of wanted) {
           const file = scan.get(photo.file)!
           let url = `data:image/jpeg;base64,${file.bytes.toString('base64')}`
