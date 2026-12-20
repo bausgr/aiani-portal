@@ -121,6 +121,24 @@ describe('admin content', async () => {
       expect(row.searchText).not.toContain('σερβια')
     })
 
+    it('stores a place settlement, turns a blank one into null and adds it to the search text', async () => {
+      const client = await adminClient()
+      const area = await createArea(client)
+      const res = await client.fetch('/api/admin/places', {
+        method: 'POST',
+        json: placeBody(area.id, { localityEl: ' Χρώμιο ', localityEn: 'Chromio' }),
+      })
+      expect(res.status).toBe(201)
+      const place = (await res.json()).place
+      expect(place.localityEl).toBe('Χρώμιο')
+      expect((await prisma.place.findUniqueOrThrow({ where: { id: place.id } })).searchText).toContain('chromio')
+      const cleared = await client.fetch(`/api/admin/places/${place.id}`, {
+        method: 'PUT',
+        json: placeBody(area.id, { localityEl: '  ', localityEn: '' }),
+      })
+      expect((await cleared.json()).place.localityEl).toBeNull()
+    })
+
     it('deleting an area that has places returns 409, an empty one is deleted', async () => {
       const client = await adminClient()
       const area = await createArea(client)

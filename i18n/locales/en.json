@@ -18,6 +18,8 @@
   "area": {
     "all": "All",
     "sections": "Sections",
+    "localities": "Settlement",
+    "allLocalities": "All",
     "empty": "There are no places in this section."
   },
   "search": {
@@ -139,6 +141,7 @@
       "body": "Text",
       "area": "Area",
       "section": "Section",
+      "locality": "Settlement",
       "photos": "Photos",
       "filter": "Filter by area",
       "allAreas": "All areas",

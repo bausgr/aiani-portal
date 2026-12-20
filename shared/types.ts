@@ -16,8 +16,18 @@ export interface PlaceCardDTO {
   /** Display name of the area, in the requested language */
   areaName: string
   section: SectionKey
+  /** Settlement name in the requested language, or null when the place has none */
+  locality: string | null
+  /** Language-independent id of the settlement (its Greek name), used by the filter */
+  localityKey: string | null
   title: string
   cover: PhotoDTO | null
+}
+
+export interface LocalityDTO {
+  key: string
+  label: string
+  count: number
 }
 
 export interface FactDTO {
@@ -40,6 +50,8 @@ export interface AreaDTO {
   intro: string
   panelPhoto: PhotoDTO | null
   placeCount: number
+  /** Settlements used by the area's published places; empty unless there are two or more */
+  localities: LocalityDTO[]
   /** English name and intro both exist */
   hasEnglish: boolean
 }

@@ -16,6 +16,8 @@ interface PlaceDetail {
   titleEn: string | null
   bodyEl: string
   bodyEn: string | null
+  localityEl: string | null
+  localityEn: string | null
   lat: number | null
   lng: number | null
   facts: Array<{ labelEl: string; labelEn: string | null; valueEl: string; valueEn: string | null }>
@@ -42,6 +44,8 @@ const form = reactive({
   titleEn: '',
   bodyEl: '',
   bodyEn: '',
+  localityEl: '',
+  localityEn: '',
   lat: '' as number | '',
   lng: '' as number | '',
   order: 0,
@@ -85,6 +89,8 @@ onMounted(async () => {
         titleEn: place.titleEn ?? '',
         bodyEl: place.bodyEl,
         bodyEn: place.bodyEn ?? '',
+        localityEl: place.localityEl ?? '',
+        localityEn: place.localityEn ?? '',
         lat: place.lat ?? '',
         lng: place.lng ?? '',
         order: place.order,
@@ -186,6 +192,7 @@ const inputClass = 'mt-1 w-full rounded border border-stone-500 bg-white px-3 py
       </div>
 
       <AdminBilingualField id="place-title" v-model:el="form.titleEl" v-model:en="form.titleEn" :label="t('admin.places.name')" required :maxlength="200" v-bind="bilingual" />
+      <AdminBilingualField id="place-locality" v-model:el="form.localityEl" v-model:en="form.localityEn" :label="t('admin.places.locality')" :maxlength="100" v-bind="bilingual" />
       <AdminBilingualField id="place-body" v-model:el="form.bodyEl" v-model:en="form.bodyEn" :label="t('admin.places.body')" multiline required :maxlength="20000" v-bind="bilingual" />
 
       <fieldset class="rounded border border-stone-300 p-4">

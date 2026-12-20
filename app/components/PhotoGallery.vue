@@ -16,7 +16,7 @@ const props = defineProps<{
   thumb: string
 }>()
 
-const emit = defineEmits<{ open: [index: number] }>()
+const emit = defineEmits<{ open: [index: number]; select: [index: number] }>()
 
 const active = ref(0)
 // A refetch (e.g. after a language switch) returns new objects for the same photos: keep the chosen one then,
@@ -25,6 +25,9 @@ watch(
   () => props.photos.map((p) => p.id).join('|'),
   () => (active.value = 0),
 )
+
+// The page shows the caption of the chosen photo next to the other texts, so it has to know which one is chosen
+watch(active, (index) => emit('select', index), { immediate: true })
 
 const current = computed(() => props.photos[active.value])
 const thumbs = computed(() => props.photos.slice(0, MAX_THUMBS))
@@ -63,8 +66,7 @@ function choose(index: number): void {
             class="aspect-[3/2] w-full object-cover"
           >
         </button>
-        <figcaption class="flex items-center justify-between gap-4 bg-white px-4 py-2.5 text-sm text-stone-600">
-          <span>{{ current.caption }}</span>
+        <figcaption class="flex items-center justify-end bg-white px-4 py-2.5 text-sm text-stone-600">
           <span data-gallery-counter class="shrink-0">{{ active + 1 }} / {{ photos.length }}</span>
         </figcaption>
       </figure>

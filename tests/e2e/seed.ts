@@ -61,11 +61,11 @@ export async function seedDatabase(): Promise<void> {
 
     const places = [
       {
-        area: 'aiani', section: 'SIGHTSEEING' as const, slug: 'naos-koimiseos', titleEl: 'Ναός Κοιμήσεως', titleEn: 'Temple of the Assumption',
+        area: 'aiani', section: 'SIGHTSEEING' as const, slug: 'naos-koimiseos', titleEl: 'Ναός Κοιμήσεως', titleEn: 'Temple of the Assumption', locality: { el: 'Αιανή', en: 'Eani' },
         bodyEl: 'Ο ναός χτίστηκε το 1910 στο κέντρο της Αιανής.', bodyEn: 'The temple was built in 1910 in the centre of Aiani.', photos: 2,
       },
       {
-        area: 'aiani', section: 'ENVIRONMENT' as const, slug: 'parko-aianis', titleEl: 'Πάρκο Αιανής', titleEn: 'Aiani Park',
+        area: 'aiani', section: 'ENVIRONMENT' as const, slug: 'parko-aianis', titleEl: 'Πάρκο Αιανής', titleEn: 'Aiani Park', locality: { el: 'Χρώμιο', en: 'Chromio' },
         bodyEl: 'Ένα μικρό πάρκο με πλατάνια.', bodyEn: null, photos: 1,
       },
       {
@@ -88,9 +88,11 @@ export async function seedDatabase(): Promise<void> {
           titleEn: place.titleEn,
           bodyEl: place.bodyEl,
           bodyEn: place.bodyEn,
+          localityEl: place.locality?.el ?? null,
+          localityEn: place.locality?.en ?? null,
           order: index + 1,
           published: true,
-          searchText: buildSearchText([place.titleEl, place.titleEn, place.bodyEl, place.bodyEn, area.nameEl, area.nameEn]),
+          searchText: buildSearchText([place.titleEl, place.titleEn, place.bodyEl, place.bodyEn, place.locality?.el, place.locality?.en, area.nameEl, area.nameEn]),
         },
       })
       await prisma.photo.createMany({

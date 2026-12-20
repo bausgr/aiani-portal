@@ -34,7 +34,12 @@ const crumbs = computed<Crumb[]>(() => [
 // Index of the photo shown in the pop-up; null while it is closed
 const lightbox = ref<number | null>(null)
 
-const paragraphs = computed(() => place.value.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
+// Index of the photo chosen in the gallery
+const activePhoto = ref(0)
+const splitParagraphs = (text: string) => text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+const captionParagraphs = computed(() => splitParagraphs(place.value.photos[activePhoto.value]?.caption ?? ''))
+
+const paragraphs = computed(() => splitParagraphs(place.value.body))
 
 const description = computed(() => summarize(place.value.body || place.value.areaName))
 
@@ -68,6 +73,7 @@ usePageSeo(() => ({
           :open="t('place.openPhoto')"
           :thumb="t('place.photoN', { n: '{n}' })"
           @open="lightbox = $event"
+          @select="activePhoto = $event"
         />
         <PhotoLightbox
           v-model="lightbox"
@@ -83,8 +89,10 @@ usePageSeo(() => ({
       </div>
 
       <div class="lg:col-span-5">
-        <p class="text-xs font-semibold uppercase tracking-[.18em] text-rust">{{ sectionLabel }} · {{ place.areaName }}</p>
+        <p class="text-xs font-semibold uppercase tracking-[.18em] text-rust">{{ sectionLabel }} · {{ place.areaName }}<template v-if="place.locality"> · {{ place.locality }}</template></p>
         <h1 class="mt-2 font-serif text-3xl font-semibold leading-tight sm:text-4xl">{{ place.title }}</h1>
+        <!-- The caption of the photo on the left, in the same style as the rest of the text -->
+        <p v-for="(paragraph, index) in captionParagraphs" :key="`caption-${activePhoto}-${index}`" data-caption class="mt-5 whitespace-pre-line text-lg leading-relaxed text-stone-700">{{ paragraph }}</p>
         <p v-for="(paragraph, index) in paragraphs" :key="index" class="mt-5 whitespace-pre-line text-lg leading-relaxed text-stone-700">{{ paragraph }}</p>
         <FactCards :facts="place.facts" />
         <PlaceActions

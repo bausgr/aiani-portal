@@ -83,3 +83,13 @@ For the real run, set `DIRECT_URL` (or `DATABASE_URL`) and `BLOB_READ_WRITE_TOKE
 
 - `npm test` (unit and integration) needs the disposable test database from `.env.test` (git-ignored). If every integration test fails with an empty Prisma error, start it with `npx prisma dev start aiani-test`.
 - `npm run build`, then `npm run test:e2e` runs the Playwright tests against the production build on port 3100 and the same test database. They reset and re-seed it first, answer photos and the Blob upload API locally, and never reach a real store. Chromium must be installed (`npx playwright install chromium`).
+
+## Settlements of the Aiani places
+
+Places have an optional settlement (village), for example Χρώμιο, shown on the cards and as a filter on an area page when the area uses two or more. The content migration does not set it; the backfill does, from the spreadsheet export `partal_aianis.csv`. It matches places by area slug and place slug, leaves places that already have a different settlement alone, and is safe to run twice. Run it once per database after `prisma migrate deploy` and the content migration, first with `--dry-run`:
+
+```powershell
+npx tsx --env-file=.env scripts/migrate/backfill-localities.ts "C:/Claude Code/Aiani/aiani.sql" "C:/Claude Code/Aiani/backups/partal_aianis.csv" --dry-run
+```
+
+For Preview or Production, set that environment's `DIRECT_URL` in the shell for the one command instead of `--env-file`, and add `--i-am-sure` when the address contains the word "production".
