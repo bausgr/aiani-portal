@@ -1,0 +1,255 @@
+{
+  "site": {
+    "title": "Culture & Environment",
+    "tagline": "Aiani, Kozani",
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "areas": "Areas"
+  },
+  "toolbar": {
+    "search": "Search",
+    "searchPlaceholder": "Search…",
+    "print": "Print",
+    "mail": "Send by e-mail",
+    "switchLang": "Μετάβαση στα Ελληνικά"
+  },
+  "sections": { "SIGHTSEEING": "Sightseeing", "ENVIRONMENT": "Environment" },
+  "area": {
+    "all": "All",
+    "sections": "Sections",
+    "empty": "There are no places in this section."
+  },
+  "search": {
+    "title": "Search",
+    "field": "What are you looking for?",
+    "placeholder": "e.g. church, dam",
+    "submit": "Search",
+    "prompt": "Type a word to find sights and places in the area.",
+    "count": "No results | {n} result | {n} results",
+    "noResults": "Nothing was found for this search.",
+    "hint": "Try a shorter word or a different spelling."
+  },
+  "lightbox": {
+    "dialog": "Enlarged photos",
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "failed": "The photo could not be loaded."
+  },
+  "place": {
+    "gallery": "Photos",
+    "noPhotos": "No photos yet",
+    "openPhoto": "Enlarge photo",
+    "photoN": "Photo {n}",
+    "map": "See on the map",
+    "mail": "Send it",
+    "nearby": "Near this place",
+    "breadcrumb": "Breadcrumb"
+  },
+  "home": {
+    "places": "{n} point of interest | {n} points of interest",
+    "explore": "Explore",
+    "featured": "Heart of the area",
+    "panoramaLabel": "The areas",
+    "themesLabel": "Themes",
+    "sightseeing": { "label": "Sightseeing", "title": "Churches, museums, monuments" },
+    "environment": { "label": "Environment", "title": "Forests, lakes, gorges" },
+    "stats": { "places": "Points of interest", "photos": "Photos" }
+  },
+  "admin": {
+    "title": "Administration",
+    "loading": "Loading…",
+    "save": "Save",
+    "saved": "Saved.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "errors": {
+      "invalid": "Check the form and try again.",
+      "signedOut": "Your session has expired. Sign in again.",
+      "notFound": "Not found.",
+      "generic": "Something went wrong. Try again."
+    },
+    "photos": {
+      "title": "Photos",
+      "areaTitle": "Area photos",
+      "areaIntro": "Photos of the area itself. The home page panorama photo can be one of these or one of the photos of its places.",
+      "saveFirst": "Save first, then add photos.",
+      "choose": "Choose photos",
+      "hint": "Or drop JPEG, PNG or WebP files here, up to 12 MB each.",
+      "waiting": "Waiting",
+      "uploading": "Uploading…",
+      "done": "Done",
+      "summary": "Finished: {done}. Failed: {failed}.",
+      "errors": {
+        "type": "Only JPEG, PNG and WebP are allowed.",
+        "size": "The file is larger than 12 MB.",
+        "unreadable": "The file is not a valid image.",
+        "limit": "The photo limit is reached or the file is already added.",
+        "failed": "The upload failed. Try again."
+      },
+      "empty": "No photos yet.",
+      "position": "Photo {n} of {total}",
+      "noAlt": "Photo",
+      "up": "Up",
+      "down": "Down",
+      "moved": "The photo moved to position {n}.",
+      "texts": "Photo texts",
+      "altEl": "Alt text (Greek)",
+      "altEn": "Alt text (English)",
+      "captionEl": "Caption (Greek)",
+      "captionEn": "Caption (English)",
+      "deleteTitle": "Delete photo?",
+      "deleteMessage": "The photo will be deleted permanently.",
+      "deleted": "The photo was deleted.",
+      "usePanel": "Home panorama",
+      "clearPanel": "Remove from panorama",
+      "isPanel": "Home page panorama photo",
+      "panelSet": "Set as the panorama photo.",
+      "panelCleared": "The panorama photo was removed."
+    },
+    "fields": {
+      "greek": "Greek",
+      "english": "English",
+      "englishHint": "If left empty, the site shows the Greek text.",
+      "slug": "Slug (address)",
+      "slugHint": "Latin letters, digits and hyphens. Empty = generated from the Greek title. Changing it breaks the old address.",
+      "order": "Order",
+      "published": "Published",
+      "draft": "Draft",
+      "status": "Status"
+    },
+    "areas": {
+      "title": "Areas",
+      "new": "New area",
+      "edit": "Edit area",
+      "name": "Name",
+      "intro": "Introduction",
+      "places": "Places",
+      "deleteTitle": "Delete area?",
+      "deleteMessage": "The area “{name}” will be deleted permanently.",
+      "deleteBlocked": "This area has {n} places and cannot be deleted. Move or delete the places first.",
+      "hasPlaces": "The area still has places. Move or delete them first."
+    },
+    "places": {
+      "title": "Places",
+      "new": "New place",
+      "edit": "Edit place",
+      "name": "Title",
+      "body": "Text",
+      "area": "Area",
+      "section": "Section",
+      "photos": "Photos",
+      "filter": "Filter by area",
+      "allAreas": "All areas",
+      "location": "Map location",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "locationHint": "Both or neither. Without coordinates there is no map button.",
+      "coordinatesTogether": "Fill in both coordinates or neither.",
+      "facts": "Key facts",
+      "noFacts": "No facts yet.",
+      "addFact": "Add a fact",
+      "removeFact": "Remove fact",
+      "factLabelEl": "Label (Greek)",
+      "factLabelEn": "Label (English)",
+      "factValueEl": "Value (Greek)",
+      "factValueEn": "Value (English)",
+      "deleteTitle": "Delete place?",
+      "deleteMessage": "The place “{name}” and its {n} photos will be deleted permanently."
+    },
+    "texts": {
+      "title": "Site texts",
+      "intro": "The texts of the home page. Each text is saved on its own.",
+      "saved": "Saved: {name}.",
+      "keys": {
+        "home.title": "Home title",
+        "home.intro": "Home introduction",
+        "home.stat1.label": "Statistic 1: label",
+        "home.stat1.value": "Statistic 1: value",
+        "home.stat2.label": "Statistic 2: label",
+        "home.stat2.value": "Statistic 2: value"
+      }
+    },
+    "nav": {
+      "label": "Administration navigation",
+      "areas": "Areas",
+      "places": "Places",
+      "texts": "Site texts",
+      "users": "Users",
+      "logout": "Log out",
+      "logoutFailed": "Signing out did not complete. Try again.",
+      "dashboard": "Dashboard",
+      "menuOpen": "Open menu",
+      "menuClose": "Close menu",
+      "account": "account menu"
+    },
+    "login": {
+      "title": "Administrator sign-in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "failed": "Wrong email or password.",
+      "invalid": "Enter a valid email and password.",
+      "tooMany": "Too many attempts. Try again in a moment."
+    },
+    "home": {
+      "title": "Dashboard",
+      "welcome": "Signed in as {email}.",
+      "intro": "Manage the site from here: areas, places, home page texts and users."
+    },
+    "dashboard": {
+      "totals": "Totals",
+      "areas": "Areas",
+      "publishedPlaces": "Published places",
+      "draftPlaces": "Draft places",
+      "photos": "Photos",
+      "attention": "Needs attention",
+      "drafts": "Drafts, not published",
+      "missingEnglish": "Published places without English text",
+      "noPhoto": "Published places without a photo",
+      "allGood": "All good.",
+      "more": "And {n} more.",
+      "allPlaces": "All places",
+      "chart": "Places and photos per area",
+      "chartPlaces": "places",
+      "chartPhotos": "photos",
+      "noAreas": "There are no areas yet.",
+      "recent": "Recent changes",
+      "noPlaces": "There are no places yet.",
+      "updated": "Last changed"
+    },
+    "users": {
+      "title": "Users",
+      "list": "User list",
+      "loading": "Loading…",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least {n} characters.",
+      "newPassword": "New password",
+      "status": "Status",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "resetPassword": "Change password",
+      "save": "Save",
+      "add": "New administrator",
+      "create": "Create",
+      "created": "User {email} created.",
+      "activated": "User {email} activated.",
+      "deactivated": "User {email} deactivated.",
+      "passwordChanged": "The password of {email} was changed and their sessions ended.",
+      "errors": {
+        "duplicate": "This email is already in use.",
+        "invalid": "Check the email and that the password has at least 12 characters.",
+        "signedOut": "Your session has expired. Sign in again.",
+        "generic": "Something went wrong. Try again."
+      }
+    }
+  },
+  "footer": {
+    "rights": "© Municipality of Aiani · Culture & Environment"
+  }
+}

@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Section {
+  SIGHTSEEING
+  ENVIRONMENT
+}
+
+enum Role {
+  ADMIN
+}
+
+model Area {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  nameEl       String
+  nameEn       String?
+  introEl      String   @default("")
+  introEn      String?
+  order        Int      @default(0)
+  published    Boolean  @default(false)
+  /// Photo shown in the home-page panorama
+  panelPhotoId String?
+  panelPhoto   Photo?   @relation("AreaPanel", fields: [panelPhotoId], references: [id], onDelete: SetNull)
+  photos       Photo[]  @relation("AreaPhotos")
+  places       Place[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Place {
+  id         String   @id @default(cuid())
+  areaId     String
+  area       Area     @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  section    Section
+  slug       String
+  titleEl    String
+  titleEn    String?
+  bodyEl     String   @default("")
+  bodyEn     String?
+  lat        Float?
+  lng        Float?
+  /// [{ labelEl, labelEn?, valueEl, valueEn? }]
+  facts      Json?
+  order      Int      @default(0)
+  published  Boolean  @default(false)
+  /// Normalised, accent-stripped, lower-case Greek and English text used by search
+  searchText String   @default("")
+  photos     Photo[]  @relation("PlacePhotos")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([areaId, slug])
+  @@index([areaId, section, order])
+}
+
+model Photo {
+  id          String   @id @default(cuid())
+  placeId     String?
+  place       Place?   @relation("PlacePhotos", fields: [placeId], references: [id], onDelete: Cascade)
+  areaId      String?
+  area        Area?    @relation("AreaPhotos", fields: [areaId], references: [id], onDelete: Cascade)
+  url         String
+  width       Int
+  height      Int
+  altEl       String?
+  altEn       String?
+  captionEl   String   @default("")
+  captionEn   String?
+  order       Int      @default(0)
+  panelOfArea Area[]   @relation("AreaPanel")
+  createdAt   DateTime @default(now())
+
+  @@index([placeId, order])
+  @@index([areaId, order])
+}
+
+model SiteText {
+  key     String  @id
+  valueEl String
+  valueEn String?
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(ADMIN)
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}

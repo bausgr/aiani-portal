@@ -1,0 +1,53 @@
+{
+  "name": "aiani-portal",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare && prisma generate",
+    "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "migrate": "tsx scripts/migrate/run.ts"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.94.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@nuxt/fonts": "^1.2.2",
+    "@nuxt/image": "^2.2.1",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vercel/blob": "^3.0.0",
+    "dotenv": "^18.0.10",
+    "jose": "^6.3.1",
+    "nuxt": "^4.7.1",
+    "nuxt-security": "^2.5.1",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxt/test-utils": "^4.5.0",
+    "@playwright/test": "^1.66.1",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
+  }
+}
