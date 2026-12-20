@@ -42,6 +42,14 @@ const locality = computed<string | null>({
   },
 })
 
+// The count on each settlement button follows the chosen section, so it matches the cards shown
+const localityOptions = computed(() =>
+  area.value.localities.map((l) => ({
+    ...l,
+    count: area.value.places.filter((p) => p.localityKey === l.key && (section.value === 'ALL' || p.section === section.value)).length,
+  })),
+)
+
 const intro = computed(() => area.value.intro.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
 
 usePageSeo(() => ({
@@ -63,7 +71,7 @@ usePageSeo(() => ({
     <LocalityFilter
       v-if="area.localities.length"
       v-model:locality="locality"
-      :localities="area.localities"
+      :localities="localityOptions"
       :label="t('area.localities')"
       :all-label="t('area.allLocalities')"
     />

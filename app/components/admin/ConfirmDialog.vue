@@ -7,6 +7,11 @@ const props = defineProps<{
   cancelLabel: string
 }>()
 
+// Own ids per dialog: a page can hold several of them
+const uid = useId()
+const titleId = `${uid}-title`
+const messageId = `${uid}-message`
+
 const open = defineModel<boolean>({ required: true })
 const emit = defineEmits<{ confirm: [] }>()
 
@@ -40,12 +45,12 @@ function confirm() {
   <dialog
     ref="dialog"
     class="m-auto w-full max-w-md rounded-lg p-6 shadow-xl backdrop:bg-black/50"
-    aria-labelledby="confirm-title"
-    aria-describedby="confirm-message"
+    :aria-labelledby="titleId"
+    :aria-describedby="messageId"
     @close="onClose"
   >
-    <h2 id="confirm-title" class="font-serif text-xl font-semibold">{{ props.title }}</h2>
-    <p id="confirm-message" class="mt-3">{{ props.message }}</p>
+    <h2 :id="titleId" class="font-serif text-xl font-semibold">{{ props.title }}</h2>
+    <p :id="messageId" class="mt-3">{{ props.message }}</p>
     <div class="mt-6 flex flex-wrap justify-end gap-3">
       <button type="button" class="rounded-full bg-stone-200 px-5 py-2 font-semibold hover:bg-stone-300" @click="open = false">
         {{ props.cancelLabel }}

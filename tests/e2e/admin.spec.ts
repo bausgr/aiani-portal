@@ -55,6 +55,22 @@ test.describe('admin', () => {
     await expect(page.getByRole('link', { name: 'Πίνακας' })).toHaveAttribute('aria-current', 'page')
   })
 
+  test('the place editor has no duplicate element ids (each dialog names itself)', async ({ page }) => {
+    await signIn(page)
+    await page.locator('[data-recent] a').first().click()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const duplicates = await page.evaluate(() => {
+      const seen = new Set<string>()
+      const dup: string[] = []
+      for (const el of document.querySelectorAll('[id]')) {
+        if (seen.has(el.id)) dup.push(el.id)
+        seen.add(el.id)
+      }
+      return dup
+    })
+    expect(duplicates).toEqual([])
+  })
+
   test('on a phone the menu opens, traps nothing, and Escape closes it and returns focus', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await signIn(page)
