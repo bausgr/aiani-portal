@@ -168,7 +168,7 @@ const inputClass = 'mt-1 w-full rounded border border-stone-500 bg-white px-3 py
     </div>
 
     <p v-if="loading">{{ t('admin.loading') }}</p>
-    <form v-else-if="!loadFailed" class="mt-4 max-w-4xl space-y-6" @submit.prevent="save">
+    <form v-else-if="!loadFailed" class="mt-4 max-w-4xl space-y-6 rounded-xl border border-stone-300 bg-white p-6 shadow-sm" @submit.prevent="save">
       <div class="grid gap-4 md:grid-cols-2">
         <div>
           <label for="place-area" class="block font-medium">{{ t('admin.places.area') }}</label>
@@ -231,7 +231,7 @@ const inputClass = 'mt-1 w-full rounded border border-stone-500 bg-white px-3 py
       </div>
     </form>
 
-    <section v-if="!loading && !loadFailed" class="mt-12 max-w-4xl" aria-labelledby="photos-title">
+    <section v-if="!loading && !loadFailed" class="mt-8 max-w-4xl rounded-xl border border-stone-300 bg-white p-6 shadow-sm" aria-labelledby="photos-title">
       <h2 id="photos-title" class="font-serif text-2xl font-semibold">{{ t('admin.photos.title') }}</h2>
       <p v-if="isNew" class="mt-2 text-stone-700">{{ t('admin.photos.saveFirst') }}</p>
       <template v-else>

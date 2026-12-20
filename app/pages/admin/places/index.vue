@@ -27,15 +27,20 @@ const areaId = ref(typeof route.query.areaId === 'string' ? route.query.areaId :
 const loading = ref(true)
 const error = ref('')
 
+// Only the newest request may fill the table: a slow answer for an earlier filter must not overwrite it
+let latest = 0
+
 async function load() {
+  const mine = ++latest
   loading.value = true
   error.value = ''
   try {
-    places.value = (await api<{ places: PlaceRow[] }>('/api/admin/places', { query: areaId.value ? { areaId: areaId.value } : {} })).places
+    const result = (await api<{ places: PlaceRow[] }>('/api/admin/places', { query: areaId.value ? { areaId: areaId.value } : {} })).places
+    if (mine === latest) places.value = result
   } catch (e) {
-    error.value = describeError(e)
+    if (mine === latest) error.value = describeError(e)
   } finally {
-    loading.value = false
+    if (mine === latest) loading.value = false
   }
 }
 
@@ -69,9 +74,10 @@ const newLink = computed(() => (areaId.value ? `/admin/places/new?areaId=${areaI
 
     <p v-if="error" role="alert" class="mt-4 text-red-800">{{ error }}</p>
     <p v-if="loading" class="mt-6">{{ t('admin.loading') }}</p>
-    <table v-else class="mt-6 w-full border-collapse bg-white text-left">
+    <div v-else class="mt-6 overflow-x-auto rounded-xl border border-stone-300 bg-white shadow-sm">
+    <table class="w-full border-collapse text-left">
       <thead>
-        <tr class="border-b border-stone-300">
+        <tr class="border-b border-stone-300 bg-stone-50">
           <th scope="col" class="p-3">{{ t('admin.places.name') }}</th>
           <th scope="col" class="p-3">{{ t('admin.places.area') }}</th>
           <th scope="col" class="p-3">{{ t('admin.places.section') }}</th>
@@ -87,9 +93,10 @@ const newLink = computed(() => (areaId.value ? `/admin/places/new?areaId=${areaI
           <td class="p-3">{{ place.areaName }}</td>
           <td class="p-3">{{ t(`sections.${place.section}`) }}</td>
           <td class="p-3">{{ place.photoCount }}</td>
-          <td class="p-3">{{ place.published ? t('admin.fields.published') : t('admin.fields.draft') }}</td>
+          <td class="p-3"><AdminStatusBadge :published="place.published" /></td>
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
 </template>

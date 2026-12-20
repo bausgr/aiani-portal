@@ -8,6 +8,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ uploaded: [] }>()
 
+/** A problem with the file itself, worded for the person; anything else is shown as a general failure. */
+class FileProblem extends Error {}
+
 interface Item {
   key: number
   name: string
@@ -43,13 +46,13 @@ async function readSize(file: File): Promise<{ width: number; height: number }> 
 }
 
 async function sendOne(file: File, item: Item) {
-  if (!TYPES[file.type]) throw new Error(t('admin.photos.errors.type'))
-  if (file.size > MAX_BYTES) throw new Error(t('admin.photos.errors.size'))
+  if (!TYPES[file.type]) throw new FileProblem(t('admin.photos.errors.type'))
+  if (file.size > MAX_BYTES) throw new FileProblem(t('admin.photos.errors.size'))
   let size: { width: number; height: number }
   try {
     size = await readSize(file)
   } catch {
-    throw new Error(t('admin.photos.errors.unreadable'))
+    throw new FileProblem(t('admin.photos.errors.unreadable'))
   }
   item.state = 'uploading'
   const blob = await upload(uploadPath(file), file, {
@@ -71,6 +74,17 @@ async function start(files: File[]) {
     reactive<Item>({ key: nextKey++, name: file.name, state: 'waiting', percent: 0, message: '' }),
   ])
   items.value = batch.map(([, item]) => item)
+  // The upload goes to Vercel Blob, outside the session renewal of `api`: a cheap protected call first renews an expired session
+  try {
+    await api('/api/admin/ping')
+  } catch {
+    for (const [, item] of batch) {
+      item.state = 'error'
+      item.message = t('admin.errors.signedOut')
+    }
+    busy.value = false
+    return
+  }
   // One after the other: gentler on the connection and the order of the photos follows the order of the files
   for (const [file, item] of batch) {
     try {
@@ -80,7 +94,8 @@ async function start(files: File[]) {
     } catch (e) {
       item.state = 'error'
       const status = (e as { statusCode?: number }).statusCode
-      item.message = status === 409 ? t('admin.photos.errors.limit') : e instanceof Error && !status ? e.message : t('admin.photos.errors.failed')
+      // Only our own file checks are shown word for word; the Blob service's messages are not
+      item.message = status === 409 ? t('admin.photos.errors.limit') : e instanceof FileProblem ? e.message : t('admin.photos.errors.failed')
     }
   }
   busy.value = false

@@ -54,6 +54,14 @@ for (const viewport of VIEWPORTS) {
       })
     }
 
+    test('admin area editor has no serious or critical violations', async ({ page }) => {
+      await signIn(page)
+      await page.goto('/admin/areas')
+      await page.getByRole('link', { name: 'Αιανή' }).first().click()
+      await expect(page.locator('#area-slug')).toBeVisible()
+      expect(await seriousViolations(page)).toEqual([])
+    })
+
     test('admin place editor has no serious or critical violations', async ({ page }) => {
       await signIn(page)
       await page.goto('/admin/places')

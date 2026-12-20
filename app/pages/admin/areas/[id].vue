@@ -109,7 +109,7 @@ const bilingual = computed(() => ({
     </div>
 
     <p v-if="loading">{{ t('admin.loading') }}</p>
-    <form v-else-if="!loadFailed" class="mt-4 max-w-3xl space-y-6" @submit.prevent="save">
+    <form v-else-if="!loadFailed" class="mt-4 max-w-3xl space-y-6 rounded-xl border border-stone-300 bg-white p-6 shadow-sm" @submit.prevent="save">
       <AdminBilingualField id="area-name" v-model:el="form.nameEl" v-model:en="form.nameEn" :label="t('admin.areas.name')" required :maxlength="200" v-bind="bilingual" />
       <AdminBilingualField id="area-intro" v-model:el="form.introEl" v-model:en="form.introEn" :label="t('admin.areas.intro')" multiline :maxlength="5000" v-bind="bilingual" />
 
@@ -139,7 +139,7 @@ const bilingual = computed(() => ({
       </div>
     </form>
 
-    <section v-if="!loading && !loadFailed" class="mt-12 max-w-4xl" aria-labelledby="photos-title">
+    <section v-if="!loading && !loadFailed" class="mt-8 max-w-4xl rounded-xl border border-stone-300 bg-white p-6 shadow-sm" aria-labelledby="photos-title">
       <h2 id="photos-title" class="font-serif text-2xl font-semibold">{{ t('admin.photos.areaTitle') }}</h2>
       <p class="mt-2 max-w-2xl text-stone-700">{{ t('admin.photos.areaIntro') }}</p>
       <p v-if="isNew" class="mt-2 text-stone-700">{{ t('admin.photos.saveFirst') }}</p>

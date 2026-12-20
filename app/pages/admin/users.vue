@@ -96,9 +96,10 @@ async function savePassword(row: UserRow) {
     <section class="mt-4" aria-labelledby="list-title">
       <h2 id="list-title" class="sr-only">{{ t('admin.users.list') }}</h2>
       <p v-if="loading">{{ t('admin.users.loading') }}</p>
-      <table v-else class="w-full border-collapse bg-white text-left">
+      <div v-else class="overflow-x-auto rounded-xl border border-stone-300 bg-white shadow-sm">
+      <table class="w-full border-collapse text-left">
         <thead>
-          <tr class="border-b border-stone-300">
+          <tr class="border-b border-stone-300 bg-stone-50">
             <th scope="col" class="p-3">{{ t('admin.users.email') }}</th>
             <th scope="col" class="p-3">{{ t('admin.users.status') }}</th>
             <th scope="col" class="p-3">{{ t('admin.users.actions') }}</th>
@@ -156,9 +157,10 @@ async function savePassword(row: UserRow) {
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
-    <section class="mt-12 max-w-md" aria-labelledby="add-title">
+    <section class="mt-10 max-w-md rounded-xl border border-stone-300 bg-white p-6 shadow-sm" aria-labelledby="add-title">
       <h2 id="add-title" class="font-serif text-2xl font-semibold">{{ t('admin.users.add') }}</h2>
       <form class="mt-4 space-y-4" @submit.prevent="addUser">
         <div>

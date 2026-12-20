@@ -177,7 +177,12 @@
       "places": "Places",
       "texts": "Site texts",
       "users": "Users",
-      "logout": "Log out"
+      "logout": "Log out",
+      "logoutFailed": "Signing out did not complete. Try again.",
+      "dashboard": "Dashboard",
+      "menuOpen": "Open menu",
+      "menuClose": "Close menu",
+      "account": "account menu"
     },
     "login": {
       "title": "Administrator sign-in",
@@ -192,6 +197,27 @@
       "title": "Dashboard",
       "welcome": "Signed in as {email}.",
       "intro": "Manage the site from here: areas, places, home page texts and users."
+    },
+    "dashboard": {
+      "totals": "Totals",
+      "areas": "Areas",
+      "publishedPlaces": "Published places",
+      "draftPlaces": "Draft places",
+      "photos": "Photos",
+      "attention": "Needs attention",
+      "drafts": "Drafts, not published",
+      "missingEnglish": "Published places without English text",
+      "noPhoto": "Published places without a photo",
+      "allGood": "All good.",
+      "more": "And {n} more.",
+      "allPlaces": "All places",
+      "chart": "Places and photos per area",
+      "chartPlaces": "places",
+      "chartPhotos": "photos",
+      "noAreas": "There are no areas yet.",
+      "recent": "Recent changes",
+      "noPlaces": "There are no places yet.",
+      "updated": "Last changed"
     },
     "users": {
       "title": "Users",

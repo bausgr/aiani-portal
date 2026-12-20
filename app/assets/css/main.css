@@ -3,6 +3,9 @@
 @theme {
   --color-rust: #954735;
   --color-rust-dark: #7a3829;
+  /* Admin panel: a light tint for badges and a lighter rust for marks on the dark sidebar (contrast 3:1 and more) */
+  --color-rust-50: #fbefeb;
+  --color-rust-light: #d9826f;
   --color-stone-page: #ebe6dc;
   --color-ink: #1c1917;
 

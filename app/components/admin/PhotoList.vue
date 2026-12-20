@@ -39,6 +39,8 @@ const error = ref('')
 const confirmId = ref<string | null>(null)
 const confirmOpen = ref(false)
 const dragIndex = ref<number | null>(null)
+// One order change at a time: a second click while the first is being saved would race it
+const reordering = ref(false)
 
 watch(
   () => props.photos,
@@ -68,6 +70,7 @@ async function run(action: () => Promise<void>, done?: string) {
 }
 
 async function saveOrder(next: Row[], announce: string) {
+  reordering.value = true
   const previous = rows.value
   rows.value = next
   await run(async () => {
@@ -78,12 +81,14 @@ async function saveOrder(next: Row[], announce: string) {
       throw e
     }
     emit('changed')
-  }, announce)
+  }, announce).finally(() => {
+    reordering.value = false
+  })
 }
 
 function move(index: number, by: -1 | 1) {
   const target = index + by
-  if (target < 0 || target >= rows.value.length) return
+  if (reordering.value || target < 0 || target >= rows.value.length) return
   const next = [...rows.value]
   const [row] = next.splice(index, 1)
   next.splice(target, 0, row!)
@@ -93,7 +98,7 @@ function move(index: number, by: -1 | 1) {
 function onDrop(index: number) {
   const from = dragIndex.value
   dragIndex.value = null
-  if (from === null || from === index) return
+  if (reordering.value || from === null || from === index) return
   const next = [...rows.value]
   const [row] = next.splice(from, 1)
   next.splice(index, 0, row!)

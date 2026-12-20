@@ -39,9 +39,10 @@ onMounted(async () => {
     </div>
     <p v-if="error" role="alert" class="mt-4 text-red-800">{{ error }}</p>
     <p v-if="loading" class="mt-6">{{ t('admin.loading') }}</p>
-    <table v-else class="mt-6 w-full border-collapse bg-white text-left">
+    <div v-else class="mt-6 overflow-x-auto rounded-xl border border-stone-300 bg-white shadow-sm">
+    <table class="w-full border-collapse text-left">
       <thead>
-        <tr class="border-b border-stone-300">
+        <tr class="border-b border-stone-300 bg-stone-50">
           <th scope="col" class="p-3">{{ t('admin.areas.name') }}</th>
           <th scope="col" class="p-3">{{ t('admin.fields.slug') }}</th>
           <th scope="col" class="p-3">{{ t('admin.areas.places') }}</th>
@@ -57,9 +58,10 @@ onMounted(async () => {
           <td class="p-3">
             <NuxtLink :to="`/admin/places?areaId=${area.id}`" class="underline">{{ area.placeCount }}</NuxtLink>
           </td>
-          <td class="p-3">{{ area.published ? t('admin.fields.published') : t('admin.fields.draft') }}</td>
+          <td class="p-3"><AdminStatusBadge :published="area.published" /></td>
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
 </template>

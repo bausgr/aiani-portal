@@ -36,6 +36,48 @@ test.describe('admin', () => {
     await expect(page).toHaveURL(/\/admin\/login/)
   })
 
+  // Runs before the test that adds a place, so the numbers are those of the seeded site
+  test('the dashboard shows the totals, the five areas and the latest places', async ({ page }) => {
+    await signIn(page)
+    await expect(page.getByRole('heading', { name: 'Πίνακας διαχείρισης', level: 1 })).toBeVisible()
+
+    const stats = page.locator('[data-stat]')
+    await expect(stats).toHaveCount(4)
+    // Areas, published places, drafts, photos (5 area photos plus 11 place photos)
+    await expect(page.locator('[data-stat-value]')).toHaveText(['5', '4', '0', '16'])
+
+    await expect(page.locator('[data-chart-row]')).toHaveCount(5)
+    await expect(page.locator('[data-attention="drafts"]')).toContainText('Όλα εντάξει')
+    await expect(page.locator('[data-recent]')).toHaveCount(4)
+    await expect(page.locator('[data-recent]').first()).toContainText('Δημοσιευμένο')
+
+    // The sidebar marks the current page
+    await expect(page.getByRole('link', { name: 'Πίνακας' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('on a phone the menu opens, traps nothing, and Escape closes it and returns focus', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await signIn(page)
+    const toggle = page.getByRole('button', { name: 'Άνοιγμα μενού' })
+    const sidebar = page.locator('#admin-sidebar')
+    // Closed: out of sight and out of the tab order
+    await expect(sidebar).toBeHidden()
+
+    await toggle.click()
+    await expect(sidebar).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Κλείσιμο μενού' })).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(sidebar).toBeHidden()
+    await expect(toggle).toBeFocused()
+
+    // Choosing a page closes the menu
+    await toggle.click()
+    await sidebar.getByRole('link', { name: 'Σημεία' }).click()
+    await expect(page).toHaveURL(/\/admin\/places$/)
+    await expect(sidebar).toBeHidden()
+  })
+
   test('create a place with a photo, see it public, unpublish it and get 404', async ({ page }) => {
     await signIn(page)
 

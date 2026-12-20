@@ -60,7 +60,7 @@ const bilingual = computed(() => ({
 
     <p v-if="loading">{{ t('admin.loading') }}</p>
     <div v-else class="mt-4 max-w-4xl space-y-6">
-      <form v-for="row in rows" :key="row.key" class="space-y-3" @submit.prevent="save(row)">
+      <form v-for="row in rows" :key="row.key" class="space-y-3 rounded-xl border border-stone-300 bg-white p-6 shadow-sm" @submit.prevent="save(row)">
         <AdminBilingualField
           :id="`text-${row.key.replace(/\./g, '-')}`"
           v-model:el="row.valueEl"

@@ -32,13 +32,17 @@ export function useAdminSession() {
     return fetchMe()
   }
 
-  async function logout(): Promise<void> {
+  /** Signs out. False when the server could not be reached: the session may still be open, so the screen stays as it is. */
+  async function logout(): Promise<boolean> {
     try {
       await $fetch('/api/auth/logout', { method: 'POST', headers: { 'csrf-token': csrf } })
-    } finally {
-      user.value = null
-      await navigateTo('/admin/login')
+    } catch (e) {
+      // 401: the session had already ended
+      if ((e as { statusCode?: number }).statusCode !== 401) return false
     }
+    user.value = null
+    await navigateTo('/admin/login')
+    return true
   }
 
   return { user, ensure, logout }
