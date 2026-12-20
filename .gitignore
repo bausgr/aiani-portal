@@ -1,0 +1,16 @@
+node_modules
+dist
+.nuxt
+.output
+.data
+.env
+.env.*
+!.env.example
+.vercel
+generated
+.superpowers
+playwright-report
+test-results
+*.log
+migration-report.md
+.playwright-mcp
