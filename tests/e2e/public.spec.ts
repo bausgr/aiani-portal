@@ -64,6 +64,23 @@ test.describe('public site', () => {
     await expect(page.getByRole('heading', { name: 'Ναός Κοιμήσεως' })).toBeVisible()
   })
 
+  test('the settlement counts follow the chosen section', async ({ page }) => {
+    await page.goto('/el/aiani')
+    const group = page.getByRole('group', { name: 'Οικισμός' })
+    await expect(group.getByRole('button', { name: /^Χρώμιο \(1\)/ })).toBeVisible()
+    // The Chromio place is in the environment section, so it has no sights
+    await page.goto('/el/aiani?section=SIGHTSEEING')
+    await expect(group.getByRole('button', { name: /^Χρώμιο \(0\)/ })).toBeVisible()
+    await expect(group.getByRole('button', { name: /^Αιανή \(1\)/ })).toBeVisible()
+  })
+
+  test('the skip link moves the focus to the main content', async ({ page }) => {
+    await page.goto('/el/aiani')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('main#main')).toBeFocused()
+  })
+
   test('an area with one settlement shows no settlement filter', async ({ page }) => {
     await page.goto('/el/servia')
     await expect(page.getByRole('group', { name: 'Οικισμός' })).toHaveCount(0)
