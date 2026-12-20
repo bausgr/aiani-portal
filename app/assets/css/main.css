@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-rust: #954735;
+  --color-rust-dark: #7a3829;
+  --color-stone-page: #ebe6dc;
+  --color-ink: #1c1917;
+
+  --font-serif: "Literata", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-stone-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Visible keyboard focus everywhere (WCAG 2.2 AA) */
+  :focus-visible {
+    outline: 3px solid var(--color-rust);
+    outline-offset: 2px;
+  }
+}
+
+/* Printing a page: drop navigation chrome, keep content */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+}
