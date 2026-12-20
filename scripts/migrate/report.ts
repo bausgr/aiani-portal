@@ -6,7 +6,7 @@ const EXPLANATION: Record<GapKind, string> = {
   'empty-path': 'The database row has no file name. The row is skipped.',
   'unlinked-file': 'A photo file that no database row uses. It is not migrated.',
   'orphan-category': 'Gallery rows whose category is not a place or area of the site. They are not migrated.',
-  'place-no-photo': 'A place that ends up with no photo. It is created as a draft (unpublished); publish it in the admin once it has a photo.',
+  'place-no-photo': 'A place that ends up with no photo. It is published anyway and shows a "no photos yet" caption; add a photo in the admin when you have one.',
   'place-no-text': 'A place without any Greek text. It is still created.',
   'place-no-english': 'A place without any English text (or an English title only). It is still created.',
   'area-no-intro': 'An area whose legacy category has no description. Write the intro in the admin.',
