@@ -20,11 +20,11 @@ defineProps<{
         <NuxtLink
           :to="item.to"
           :aria-current="item.slug === activeSlug ? 'page' : undefined"
-          class="block px-6 text-center uppercase"
+          class="block px-6 py-5 text-center uppercase"
           :class="
             item.slug === activeSlug
-              ? 'mt-2 rounded-t-2xl bg-stone-page py-3 text-ink'
-              : 'py-5 text-white/95 hover:bg-rust-dark'
+              ? 'bg-rust-dark text-white shadow-[inset_0_-4px_0_0_var(--color-stone-page)]'
+              : 'text-white/95 hover:bg-white/10'
           "
         >
           {{ item.name }}
